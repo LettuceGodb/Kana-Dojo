@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kana Dojo</title>
+<meta name="description" content="Practica hiragana y katakana por columnas, con audio, racha diaria y progreso guardado en tu teléfono.">
+<meta name="theme-color" content="#2B4C7E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">文</span>
+      <span class="brand-name" id="appTitleText">Kana Dojo</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="soundToggle" class="icon-pill" type="button" aria-pressed="true">🔊</button>
+      <button id="langToggle" class="lang-pill" type="button">ES</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SETUP -->
+    <section id="view-setup" class="view">
+      <div class="streak-card">
+        <span class="streak-flame" id="streakFlame">🔥</span>
+        <div class="streak-info">
+          <div class="streak-count" id="streakCount">—</div>
+          <div class="streak-label" id="streakGoalHint"></div>
+        </div>
+        <div class="goal-ring-wrap" id="goalRing" role="button" tabindex="0" aria-label="Cambiar meta diaria">
+          <svg viewBox="0 0 46 46">
+            <circle class="goal-ring-track" cx="23" cy="23" r="19"></circle>
+            <circle class="goal-ring-fill" id="goalRingFill" cx="23" cy="23" r="19"></circle>
+          </svg>
+          <span class="goal-ring-label" id="goalRingLabel">0/15</span>
+        </div>
+      </div>
+
+      <div id="setupScripts" class="script-cols"></div>
+      <div class="setup-footer">
+        <div class="section-title" id="modeTitle">Modo</div>
+        <div class="mode-row" id="modeRow"></div>
+        <div class="selection-count muted" id="selectionCount"></div>
+        <button class="btn btn-primary" id="startBtn" type="button" disabled></button>
+      </div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section id="view-practice" class="view" hidden>
+      <div class="practice-top">
+        <button class="exit-btn" id="exitPractice" type="button" aria-label="Cerrar">&times;</button>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div id="progressLabel" class="muted" style="font-size:13px; white-space:nowrap"></div>
+      </div>
+      <div class="kana-card">
+        <div class="kana-glyph" id="kanaGlyph">あ</div>
+        <button class="audio-btn" id="audioBtn" type="button">🔊 <span id="audioLabelText">Escuchar</span></button>
+      </div>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="next-wrap" id="nextWrap" style="display:none">
+        <button class="btn btn-primary" id="nextBtn" type="button"></button>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="view-results" class="view" hidden>
+      <div class="card results-score">
+        <div class="muted" id="resultsLabel">Aciertos</div>
+        <div class="big" id="resultsScore">0/0</div>
+      </div>
+      <div id="weakWrap" style="display:none">
+        <div class="section-title" id="weakTitle">Para reforzar</div>
+        <div class="weak-list" id="weakList"></div>
+      </div>
+      <div class="btn-row" style="margin-top:22px">
+        <button class="btn btn-primary" id="againBtn" type="button"></button>
+        <button class="btn btn-ghost" id="backBtn" type="button"></button>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="view-progress" class="view" hidden>
+      <div class="stats-row">
+        <div class="stat-tile"><div class="n" id="statMastered">0</div><div class="l" id="statMasteredLabel">Dominado</div></div>
+        <div class="stat-tile"><div class="n" id="statLearning">0</div><div class="l" id="statLearningLabel">En progreso</div></div>
+        <div class="stat-tile"><div class="n" id="statTotal">208</div><div class="l" id="statTotalLabel">Total</div></div>
+      </div>
+      <div class="legend">
+        <span><i class="dot none"></i><span id="legendNone">Sin empezar</span></span>
+        <span><i class="dot learning"></i><span id="legendLearning">En progreso</span></span>
+        <span><i class="dot mastered"></i><span id="legendMastered">Dominado</span></span>
+      </div>
+      <div id="progressBody"></div>
+      <div class="soon-card">
+        <h3 id="soonTitle">Próximamente</h3>
+        <p id="soonBody">Ejercicios de escritura y lectura en japonés (frases, traducciones).</p>
+      </div>
+      <button class="reset-btn" id="resetBtn" type="button"></button>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="setup" type="button"><span class="tab-ico">練</span><span id="navPractice">Practicar</span></button>
+    <button class="tab-btn" data-tab="progress" type="button"><span class="tab-ico">績</span><span id="navProgress">Progreso</span></button>
+  </nav>
+</div>
+
+<!-- word example sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-glyph" id="sheetGlyph">あ</div>
+    <div class="sheet-romaji" id="sheetRomaji">a</div>
+    <div id="sheetBody"></div>
+    <button class="btn btn-ghost sheet-close" id="sheetClose" type="button">Cerrar</button>
+  </div>
+</div>
+
+<!-- install banner -->
+<div class="sheet-backdrop" id="installBanner" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3 style="margin-bottom:8px">Instalar en tu teléfono</h3>
+    <p class="muted" style="margin:0 0 16px; font-size:14px">Agrega Kana Dojo a tu pantalla de inicio para abrirla como una app, incluso sin internet.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="installBtn" type="button">Instalar app</button>
+      <button class="btn btn-ghost" id="installDismiss" type="button">Ahora no</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/kana-data.js"></script>
+<script src="js/words.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
