@@ -7,7 +7,7 @@
  */
 "use strict";
 
-var CACHE_NAME = "kana-dojo-v1";
+var CACHE_NAME = "kana-dojo-v2";
 
 var PRECACHE_URLS = [
   "./",
