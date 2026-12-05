@@ -21,7 +21,10 @@
 
   /* ---------- prefs ---------- */
   function loadPrefs() {
-    var def = { lang: "es", mode: "choice", selection: ["hira:vowels", "hira:ka"], sound: true };
+    var def = {
+      lang: "es", mode: "choice", selection: ["hira:vowels", "hira:ka"], sound: true,
+      wordSub: "write", drawTarget: "chars", drawGuide: "trace"
+    };
     return Object.assign(def, parseOr(safeGet(PREFS_KEY), {}));
   }
   var prefs = loadPrefs();

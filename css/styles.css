@@ -133,9 +133,20 @@ main { flex: 1; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 24px max
 .chip:active { transform: scale(.96); }
 .chip.selected { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .setup-footer { margin-top: 22px; padding-top: 4px; }
-.mode-row { display: flex; gap: 8px; margin-bottom: 12px; }
-.mode-opt { flex: 1; text-align: center; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 10px 8px; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--ink); transition: background .12s ease, color .12s ease; }
+.mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.mode-opt { text-align: center; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 10px 8px; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--ink); transition: background .12s ease, color .12s ease; }
 .mode-opt.selected { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* --- sub-opciones de modo (palabras / dibujar) --- */
+.subtoggle-block { margin-bottom: 12px; }
+.subtoggle-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.subtoggle-row { display: flex; gap: 6px; }
+.subtoggle-chip {
+  flex: 1; text-align: center; border: 1px solid var(--border); background: var(--chip); color: var(--ink);
+  border-radius: 10px; padding: 8px 6px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .12s ease, color .12s ease;
+}
+.subtoggle-chip.selected { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.word-pool-note { font-size: 12px; color: var(--muted); text-align: center; margin: -2px 0 12px; }
 .selection-count { text-align: center; font-size: 13px; margin-bottom: 10px; }
 
 /* --- practice --- */
@@ -147,6 +158,7 @@ main { flex: 1; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 24px max
   background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 16px;
   display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 20px;
 }
+.kana-card[hidden] { display: none; }
 .kana-glyph { font-family: var(--font-display); font-size: 88px; line-height: 1; font-weight: 500; animation: pop-in .2s ease; }
 @keyframes pop-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 .audio-btn {
@@ -233,3 +245,70 @@ main { flex: 1; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 24px max
 @media (min-width: 420px) {
   .kana-glyph { font-size: 96px; }
 }
+
+/* --- prompt de significado (modo palabras / dibujar-palabras) --- */
+.meaning-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 30px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 20px; text-align: center;
+}
+.meaning-text { font-size: 24px; font-weight: 700; text-wrap: balance; }
+.hint-btn { background: none; border: none; color: var(--accent); font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 8px; }
+.hint-reveal { font-family: var(--font-display); font-size: 16px; color: var(--muted); min-height: 20px; }
+
+/* --- fichas de palabra (ordenar) --- */
+.assembly-row {
+  display: flex; flex-wrap: wrap; gap: 8px; min-height: 56px; padding: 8px; border: 2px dashed var(--border);
+  border-radius: 14px; margin-bottom: 16px; align-items: center; justify-content: center;
+}
+.assembly-row.correct { border-color: var(--good); background: var(--good-soft); }
+.assembly-row.incorrect { border-color: var(--bad); background: var(--bad-soft); }
+.tile-bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tile {
+  font-family: var(--font-display); font-size: 22px; min-width: 46px; height: 46px; padding: 0 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 10px;
+  cursor: pointer; transition: transform .08s ease, opacity .15s ease;
+}
+.tile:active { transform: scale(.94); }
+.tile.placed { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tile.ghost { visibility: hidden; }
+
+/* --- canvas de dibujo --- */
+.draw-toolbar { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
+.canvas-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 18px;
+}
+.canvas-wrap {
+  position: relative; width: 100%; max-width: 280px; aspect-ratio: 1 / 1; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+}
+.canvas-guide {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  font-family: var(--font-display); font-size: 40px; color: var(--muted); opacity: .3; pointer-events: none; gap: 2px; z-index: 1;
+}
+.canvas-guide[hidden] { display: none; }
+.draw-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; z-index: 2; background: transparent;
+}
+.draw-controls { display: flex; gap: 10px; width: 100%; }
+.draw-controls .btn { width: auto; flex: 1; }
+.reveal-compare {
+  width: 100%; max-width: 280px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 40px; color: var(--accent); background: var(--accent-soft);
+  border-radius: 14px; padding: 14px; flex-wrap: wrap; gap: 2px;
+}
+.self-mark-row { display: flex; gap: 10px; width: 100%; }
+.self-mark-row .btn { width: auto; flex: 1; }
+.self-mark-good { background: var(--good); color: #fff; }
+.self-mark-bad { background: var(--bad); color: #fff; }
+
+/* --- mastery de palabras (progreso) --- */
+.word-mastery-list { display: flex; flex-direction: column; gap: 6px; }
+.word-mastery-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer;
+}
+.word-mastery-item .wmi-word { font-family: var(--font-display); font-size: 18px; }
+.word-mastery-item .wmi-meaning { font-size: 12px; color: var(--muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+.word-mastery-item.learning .wmi-word { color: var(--accent); }
+.word-mastery-item.mastered .wmi-word { color: var(--good); }

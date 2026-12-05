@@ -51,6 +51,7 @@
       <div class="setup-footer">
         <div class="section-title" id="modeTitle">Modo</div>
         <div class="mode-row" id="modeRow"></div>
+        <div id="modeExtra"></div>
         <div class="selection-count muted" id="selectionCount"></div>
         <button class="btn btn-primary" id="startBtn" type="button" disabled></button>
       </div>
@@ -63,10 +64,11 @@
         <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
         <div id="progressLabel" class="muted" style="font-size:13px; white-space:nowrap"></div>
       </div>
-      <div class="kana-card">
+      <div class="kana-card" id="kanaCard">
         <div class="kana-glyph" id="kanaGlyph">あ</div>
         <button class="audio-btn" id="audioBtn" type="button">🔊 <span id="audioLabelText">Escuchar</span></button>
       </div>
+      <div id="promptArea"></div>
       <div id="answerArea"></div>
       <div class="feedback" id="feedback"></div>
       <div class="next-wrap" id="nextWrap" style="display:none">
